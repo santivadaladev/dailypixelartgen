@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pixel Daily 🎮</title>
+  <style>
+    body {
+      height: 100vh;
+      margin: 0;
+      background: #0f0f23;
+      color: #e0e0ff;
+      font-family: 'Courier New', monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    canvas {
+      image-rendering: pixelated;
+      border: 8px solid #444;
+      box-shadow: 0 0 40px #00ffcc44;
+      background: #000;
+      margin: 2rem 0;
+    }
+    h1 {
+      font-size: 3.5rem;
+      margin: 0.5rem;
+      color: #ff44aa;
+      text-shadow: 0 0 20px #ff44aa88;
+    }
+    p.title {
+      font-size: 2rem;
+      margin: 1rem 0;
+      color: #44ffaa;
+      text-shadow: 0 0 15px #44ffaa66;
+    }
+    button {
+      background: #222;
+      border: 3px solid #00ffcc;
+      color: #00ffcc;
+      font-size: 1.4rem;
+      padding: 1rem 2.5rem;
+      cursor: pointer;
+      margin-top: 1rem;
+      transition: all 0.3s;
+    }
+    button:hover {
+      background: #00ffcc;
+      color: #000;
+      box-shadow: 0 0 30px #00ffcc;
+      transform: scale(1.08);
+    }
+    .info {
+      margin-top: 2rem;
+      font-size: 1.1rem;
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Pixel Daily</h1>
+  <p class="title" id="name">??? Pixel Art ???</p>
+  <canvas id="canvas" width="256" height="256"></canvas>
+  <button onclick="generate()">Nuovo Pixel 🔥</button>
+  <div class="info">8-bit random ogni volta • Share your daily pixel!</div>
+
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const names = [
+      "Neon Cat", "Glitch Ghost", "Retro Burger", "Cyber Sword", "Pixel Waifu",
+      "8bit Dragon", "Vapor Wave Palm", "Synth Samurai", "Blocky UFO", "Acid Frog",
+      "Laser Llama", "Moon Walker", "Pizza Wizard", "Dino Hacker", "Star Nomad"
+    ];
+
+    const palettes = [
+      ['#000', '#111', '#ff0066', '#00ffff', '#ffff00', '#ff8800', '#44ff44'],
+      ['#000', '#222', '#ff44aa', '#00aaff', '#ffff66', '#ffaa00', '#88ff88'],
+      ['#001122', '#334455', '#ff6699', '#33ccff', '#ffcc00', '#ff7733', '#66ff99']
+    ];
+
+    function generate() {
+      const size = 16;              // 16×16 pixel art
+      const scale = canvas.width / size;
+      const pal = palettes[Math.floor(Math.random() * palettes.length)];
+      const name = names[Math.floor(Math.random() * names.length)];
+
+      document.getElementById('name').textContent = name;
+
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          if (Math.random() > 0.65) { // ~35% pixel accesi
+            const col = pal[Math.floor(Math.random() * (pal.length - 1)) + 1];
+            ctx.fillStyle = col;
+            ctx.fillRect(x * scale, y * scale, scale, scale);
+          }
+        }
+      }
+
+      // Simmetrico leggero per renderlo più "carino"
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size / 2; x++) {
+          if (Math.random() > 0.4) {
+            const col = ctx.getImageData(x * scale, y * scale, 1, 1).data;
+            if (col[3] > 0) {
+              ctx.fillStyle = `rgb(${col[0]},${col[1]},${col[2]})`;
+              ctx.fillRect((size - 1 - x) * scale, y * scale, scale, scale);
+            }
+          }
+        }
+      }
+    }
+
+    generate(); // Primo al caricamento
+  </script>
+
+</body>
+</html>
